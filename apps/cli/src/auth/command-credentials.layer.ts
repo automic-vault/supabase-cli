@@ -478,9 +478,9 @@ export const accessTokenForProfile = Effect.fn("CommandCredentials.accessTokenFo
       ? Option.none<KeyringModule>()
       : yield* loadKeyringModule(fs, noKeyring);
     const keyringValue = yield* logKeyringSource(
-      yield* (vaultKeyring
+      yield* vaultKeyring
         ? lookupAutomicVaultKeyringForAccount(vaultKeyring, profileAccount)
-        : lookupKeyringForAccount(keyringModule, profileAccount, runtimeInfo.platform, yield* Output)),
+        : lookupKeyringForAccount(keyringModule, profileAccount, runtimeInfo.platform, yield* Output),
       profileAccount,
       debugLogger,
     );
@@ -639,7 +639,6 @@ const makeCommandCredentials = Effect.gen(function* () {
       // affect the result.
       if (vaultKeyring) {
         if (vaultKeyring.get(LEGACY_KEYRING_ACCOUNT)) vaultKeyring.delete(LEGACY_KEYRING_ACCOUNT);
-
       }
 
       // Deleting the profile keyring account decides the outcome; no keyring backend (WSL,
