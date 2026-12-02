@@ -3,7 +3,8 @@
 package main
 
 import (
-	"strings"
+	"os/exec"
+	"path/filepath"
 	"testing"
 )
 
@@ -36,12 +37,11 @@ func TestDecodeSecret(t *testing.T) {
 }
 
 func TestApprovalServiceRequirement(t *testing.T) {
-	for _, expected := range []string{
-		`certificate leaf[subject.OU] = ZU76A67LGU`,
-		`identifier "com.automicvault"`,
-	} {
-		if !strings.Contains(approvalServiceSigningRequirement, expected) {
-			t.Fatalf("signing requirement does not contain %q", expected)
-		}
+	binary := filepath.Join(t.TempDir(), "approval-requirement")
+	if output, err := exec.Command("cc", "-fblocks", "-I.", "testdata/approval_requirement.c", "-o", binary).CombinedOutput(); err != nil {
+		t.Fatalf("build requirement test: %v: %s", err, output)
+	}
+	if err := exec.Command(binary).Run(); err != nil {
+		t.Fatal(err)
 	}
 }
