@@ -8,7 +8,7 @@ build: |
   if [ -z "$version" ]; then
     version="$(git describe --tags --abbrev=0 | sed 's/^v//')"
   fi
-  pnpm dlx pnpm@12.15.0 install --frozen-lockfile --os=darwin --cpu=arm64
+  pnpm dlx pnpm@12.23.0 install --frozen-lockfile --os=darwin --cpu=arm64
   mkdir -p bin
   cd apps/cli
   SUPABASE_CLI_VERSION="$version" pnpm dlx bun@1.4.1 scripts/build-binary.ts
