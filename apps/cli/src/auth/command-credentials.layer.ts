@@ -480,7 +480,12 @@ export const accessTokenForProfile = Effect.fn("CommandCredentials.accessTokenFo
     const keyringValue = yield* logKeyringSource(
       yield* vaultKeyring
         ? lookupAutomicVaultKeyringForAccount(vaultKeyring, profileAccount)
-        : lookupKeyringForAccount(keyringModule, profileAccount, runtimeInfo.platform, yield* Output),
+        : lookupKeyringForAccount(
+            keyringModule,
+            profileAccount,
+            runtimeInfo.platform,
+            yield* Output,
+          ),
       profileAccount,
       debugLogger,
     );
@@ -593,11 +598,9 @@ const makeCommandCredentials = Effect.gen(function* () {
             yield* Effect.annotateCurrentSpan({ "credential.destination": "keyring" });
             return;
           }
-          return yield* Effect.fail(
-            new InvalidAccessTokenError({
-              message: "failed to save access token to secure storage",
-            }),
-          );
+          return yield* new InvalidAccessTokenError({
+            message: "failed to save access token to secure storage",
+          });
         }).pipe(Effect.ensuring(invalidateKeyring));
       }
 
@@ -649,11 +652,9 @@ const makeCommandCredentials = Effect.gen(function* () {
             return yield* new NotLoggedInError({ message: NOT_LOGGED_IN_MESSAGE });
           }
           if (!vaultKeyring.delete(profileAccount)) {
-            return yield* Effect.fail(
-              new DeleteTokenError({
-                message: "failed to delete access token from secure storage",
-              }),
-            );
+            return yield* new DeleteTokenError({
+              message: "failed to delete access token from secure storage",
+            });
           }
         }).pipe(Effect.ensuring(invalidateKeyring));
       }
