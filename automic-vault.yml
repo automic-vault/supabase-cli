@@ -11,7 +11,17 @@ build: |
   pnpm dlx pnpm@12.23.0 install --frozen-lockfile --os=darwin --cpu=arm64
   mkdir -p bin
   cd apps/cli
-  SUPABASE_CLI_VERSION="$version" pnpm dlx bun@1.4.1 scripts/build-binary.ts
+  (
+    # Bun 1.5.0 for macOS arm64, pinned by upstream's mise.lock.
+    bun_dir="$(mktemp -d)"
+    trap 'rm -rf "$bun_dir"' EXIT
+    curl --fail --silent --show-error --location \
+      https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip \
+      --output "$bun_dir/bun.zip"
+    printf '%s  %s\n' f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67 "$bun_dir/bun.zip" | shasum -a 256 --check
+    unzip -q "$bun_dir/bun.zip" -d "$bun_dir"
+    SUPABASE_CLI_VERSION="$version" "$bun_dir/bun-darwin-aarch64/bun" scripts/build-binary.ts
+  )
   cp dist/supabase ../../bin/supabase
   cd ../../isotope/supabase-go
   CGO_ENABLED=1 go build \
